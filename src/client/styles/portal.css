@@ -1,127 +1,47 @@
 :root[data-theme='light'] .portal-theme {
   color-scheme: light;
 
-  --bg-sunken: #e9eef7;
-  --bg-base: #f5f7fb;
-  --bg-editor: #ffffff;
+  --bg-base: #f6f8fc;
   --bg-surface: #ffffff;
-  --bg-raised: #f8fafd;
-  --bg-overlay: #ffffff;
-  --bg-inset: #eef2f9;
-  --bg-hover: rgb(37 99 235 / 0.055);
-  --bg-active: rgb(37 99 235 / 0.09);
+  --bg-inset: #eaeff7;
+  --bg-hover: rgb(37 99 235 / 0.06);
 
-  --border-subtle: rgb(16 38 74 / 0.07);
-  --border-default: rgb(16 38 74 / 0.12);
-  --border-strong: rgb(16 38 74 / 0.22);
+  --border-subtle: rgb(16 38 74 / 0.09);
+  --border-default: rgb(16 38 74 / 0.14);
+  --border-strong: rgb(16 38 74 / 0.26);
 
   --text-primary: #0e1c36;
   --text-secondary: #45586f;
   --text-tertiary: #566a83;
   --text-quaternary: #63758e;
-  --text-inverse: #ffffff;
 
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
   --accent-contrast: #ffffff;
-  --accent-soft: rgb(37 99 235 / 0.09);
-  --accent-softer: rgb(37 99 235 / 0.05);
+  --accent-soft: rgb(37 99 235 / 0.1);
   --accent-ring: rgb(37 99 235 / 0.22);
-  --accent-muted: #3b82f6;
-
-  --brand-from: #2563eb;
-  --brand-via: #3b82f6;
-  --brand-to: #22d3ee;
-
-  --portal-glow-a: rgb(59 130 246 / 0.16);
-  --portal-glow-b: rgb(34 211 238 / 0.13);
-  --portal-grid: rgb(37 99 235 / 0.07);
-  --portal-card-shadow: 0 1px 2px rgb(13 27 51 / 0.04), 0 10px 30px -18px rgb(13 27 51 / 0.25);
-  --portal-card-shadow-hover: 0 1px 2px rgb(13 27 51 / 0.05), 0 22px 48px -22px rgb(13 27 51 / 0.35);
-
-  --shadow-sm: 0 1px 2px rgb(13 27 51 / 0.06);
-  --shadow-pop: 0 0 0 1px rgb(16 38 74 / 0.06), 0 12px 32px -20px rgb(13 27 51 / 0.3);
 }
 
 :root[data-theme='dark'] .portal-theme {
   color-scheme: dark;
 
-  --bg-sunken: #070d18;
   --bg-base: #0a1220;
-  --bg-editor: #0e1728;
   --bg-surface: #101b2e;
-  --bg-raised: #152238;
-  --bg-overlay: #132036;
-  --bg-inset: #0c1626;
-  --bg-hover: rgb(147 187 255 / 0.06);
-  --bg-active: rgb(147 187 255 / 0.1);
+  --bg-inset: #17243a;
+  --bg-hover: rgb(147 187 255 / 0.07);
 
-  --border-subtle: rgb(160 196 255 / 0.09);
-  --border-default: rgb(160 196 255 / 0.14);
-  --border-strong: rgb(160 196 255 / 0.24);
+  --border-subtle: rgb(160 196 255 / 0.1);
+  --border-default: rgb(160 196 255 / 0.16);
+  --border-strong: rgb(160 196 255 / 0.28);
 
   --text-primary: #e9f0fb;
   --text-secondary: #aebcd2;
   --text-tertiary: #8394ae;
   --text-quaternary: #7387a5;
-  --text-inverse: #081020;
 
   --accent: #6ba6ff;
   --accent-hover: #8dbcff;
   --accent-contrast: #081020;
   --accent-soft: rgb(107 166 255 / 0.14);
-  --accent-softer: rgb(107 166 255 / 0.07);
   --accent-ring: rgb(107 166 255 / 0.28);
-  --accent-muted: #93baff;
-
-  --brand-from: #6ba6ff;
-  --brand-via: #7fb0ff;
-  --brand-to: #38d9f0;
-
-  --portal-glow-a: rgb(59 130 246 / 0.22);
-  --portal-glow-b: rgb(34 211 238 / 0.14);
-  --portal-grid: rgb(140 180 255 / 0.08);
-  --portal-card-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -24px rgb(0 0 0 / 0.7);
-  --portal-card-shadow-hover: 0 1px 2px rgb(0 0 0 / 0.35), 0 28px 60px -28px rgb(0 0 0 / 0.8);
-
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
-  --shadow-pop: 0 0 0 1px rgb(160 196 255 / 0.08), 0 16px 40px -24px rgb(0 0 0 / 0.8);
-}
-
-.portal-grid-bg {
-  background-image:
-    linear-gradient(to right, var(--portal-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--portal-grid) 1px, transparent 1px);
-  background-size: 54px 54px;
-  -webkit-mask-image: radial-gradient(ellipse 78% 68% at 50% 0%, #000 0%, transparent 78%);
-  mask-image: radial-gradient(ellipse 78% 68% at 50% 0%, #000 0%, transparent 78%);
-}
-
-.portal-text-gradient {
-  background-image: linear-gradient(
-    94deg,
-    var(--brand-from) 0%,
-    var(--brand-via) 52%,
-    var(--brand-to) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.portal-logo-mark {
-  transition:
-    transform var(--dur-slow) var(--ease-spring),
-    filter var(--dur-slow) var(--ease-out);
-}
-
-.portal-brand-link:hover .portal-logo-mark {
-  transform: rotate(-6deg) scale(1.04);
-  filter: drop-shadow(0 6px 14px var(--portal-glow-a));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .portal-logo-mark {
-    transition: none;
-  }
 }
