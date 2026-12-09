@@ -4,6 +4,7 @@ import { Toaster } from './components/feedback'
 import { Spinner } from './components/primitives'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { LoginPage } from './features/auth/LoginPage'
+import { PublicGallery, prefetchPublicNotes } from './features/share/PublicGallery'
 import { dismissBootScreen } from './lib/boot'
 import { t, useLocale } from './lib/i18n'
 import { initializePwa, requestOfflineWarmup } from './store/pwa'
@@ -14,9 +15,6 @@ const AppShell = lazy(() =>
 )
 const SharePage = lazy(() =>
   import('./features/share/SharePage').then((module) => ({ default: module.SharePage })),
-)
-const PublicGallery = lazy(() =>
-  import('./features/share/PublicGallery').then((module) => ({ default: module.PublicGallery })),
 )
 
 export function App() {
@@ -34,6 +32,11 @@ export function App() {
     if (shareSlug) return
     void load()
   }, [load, shareSlug])
+
+  useEffect(() => {
+    if (shareSlug || isLogin) return
+    prefetchPublicNotes()
+  }, [shareSlug, isLogin])
 
   useEffect(() => watchSystemTheme(), [])
 
@@ -76,9 +79,7 @@ export function App() {
           (isLogin ? (
             <LoginPage />
           ) : (
-            <Suspense fallback={<PageFallback />}>
-              <PublicGallery />
-            </Suspense>
+            <PublicGallery />
           ))}
         {status === 'authed' && (
           <Suspense fallback={<PageFallback />}>

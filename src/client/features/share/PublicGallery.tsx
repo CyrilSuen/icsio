@@ -11,6 +11,34 @@ import { t } from '../../lib/i18n'
 const PAGE_SIZE = 48
 const TAG_LIMIT = 12
 
+interface PublicNotesResult {
+  notes: PublicNoteListItem[] | null
+  error: string | null
+}
+
+let publicNotesRequest: Promise<PublicNotesResult> | null = null
+
+function fetchPublicNotes(force = false): Promise<PublicNotesResult> {
+  if (force) publicNotesRequest = null
+  if (!publicNotesRequest) {
+    publicNotesRequest = api.share
+      .list()
+      .then((list) => ({
+        notes: [...list].sort((left, right) => right.updatedAt - left.updatedAt),
+        error: null,
+      }))
+      .catch((caught: unknown) => ({
+        notes: null,
+        error: caught instanceof Error ? caught.message : String(caught),
+      }))
+  }
+  return publicNotesRequest
+}
+
+export function prefetchPublicNotes(): void {
+  void fetchPublicNotes()
+}
+
 export function PublicGallery() {
   const [notes, setNotes] = useState<PublicNoteListItem[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -21,19 +49,17 @@ export function PublicGallery() {
   const [limit, setLimit] = useState(PAGE_SIZE)
 
   useEffect(() => {
-    const controller = new AbortController()
+    let active = true
     setError(null)
-    setNotes(null)
-    api.share
-      .list(controller.signal)
-      .then((list) => {
-        setNotes([...list].sort((left, right) => right.updatedAt - left.updatedAt))
-      })
-      .catch((caught: unknown) => {
-        if ((caught as Error)?.name === 'AbortError') return
-        setError(caught instanceof Error ? caught.message : String(caught))
-      })
-    return () => controller.abort()
+    if (attempt > 0) setNotes(null)
+    fetchPublicNotes(attempt > 0).then((result) => {
+      if (!active) return
+      setNotes(result.notes)
+      setError(result.error)
+    })
+    return () => {
+      active = false
+    }
   }, [attempt])
 
   const folders = useMemo(() => {
@@ -84,10 +110,10 @@ export function PublicGallery() {
   }
 
   return (
-    <div className="portal-theme min-h-full overflow-y-auto bg-[var(--bg-base)] text-[var(--text-primary)]">
+    <div className="portal-theme flex min-h-full flex-col overflow-y-auto bg-[var(--bg-base)] text-[var(--text-primary)]">
       <Header />
 
-      <main className="mx-auto w-full max-w-[1920px] px-5 sm:px-8 lg:px-12 2xl:px-16">
+      <main className="mx-auto w-full max-w-[1920px] flex-1 px-5 sm:px-8 lg:px-12 2xl:px-16">
         <section className="flex flex-col gap-5 pb-7 pt-8 sm:flex-row sm:items-end sm:justify-between sm:pt-10">
           <div className="min-w-0">
             <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-[30px]">
@@ -172,7 +198,7 @@ export function PublicGallery() {
             />
           ) : visible && visible.length > 0 ? (
             <>
-              <div className="grid gap-x-8 gap-y-6 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+              <div>
                 {visible.map((note) => (
                   <NoteItem key={note.slug} note={note} />
                 ))}
@@ -263,10 +289,10 @@ function NoteItem({ note }: { note: PublicNoteListItem }) {
   return (
     <a
       href={`/s/${note.slug}`}
-      className="group flex h-full flex-col border-t border-[var(--border-subtle)] pt-4 pb-1"
+      className="group grid gap-2 border-t border-[var(--border-subtle)] py-5 md:grid-cols-[minmax(0,1fr)_220px] md:items-start md:gap-10"
     >
-      <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-quaternary)]">
-        <span className="flex min-w-0 items-center gap-1.5">
+      <div className="min-w-0">
+        <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-quaternary)] md:hidden">
           <time className="tabular">{shortTime(note.updatedAt)}</time>
           {note.folder && (
             <>
@@ -274,28 +300,39 @@ function NoteItem({ note }: { note: PublicNoteListItem }) {
               <span className="truncate text-[var(--text-tertiary)]">{note.folder}</span>
             </>
           )}
-        </span>
+          <ArrowUpRight size={13} className="ml-auto shrink-0 opacity-40" />
+        </div>
+
+        <h2 className="line-clamp-2 text-[17px] font-semibold leading-[1.45] tracking-[-0.015em] text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]">
+          {note.title || t('common.untitled_note')}
+        </h2>
+        {note.excerpt && (
+          <p className="mt-1.5 line-clamp-2 max-w-[92ch] text-[13px] leading-[1.65] text-[var(--text-tertiary)]">
+            {note.excerpt}
+          </p>
+        )}
+        {note.tags.length > 0 && (
+          <div className="mt-2.5 flex flex-wrap gap-x-2.5 gap-y-1 text-[11px] text-[var(--text-quaternary)]">
+            {note.tags.slice(0, 4).map((tag) => (
+              <span key={tag}>#{tag}</span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="hidden min-w-0 items-center justify-end gap-2 pt-1 text-[11.5px] text-[var(--text-quaternary)] md:flex">
+        {note.folder && (
+          <>
+            <span className="max-w-[110px] truncate text-[var(--text-tertiary)]">{note.folder}</span>
+            <span aria-hidden="true">·</span>
+          </>
+        )}
+        <time className="shrink-0 tabular">{shortTime(note.updatedAt)}</time>
         <ArrowUpRight
           size={13}
           className="shrink-0 opacity-40 transition-opacity group-hover:opacity-100"
         />
       </div>
-
-      <h2 className="mt-2.5 line-clamp-2 text-[15.5px] font-semibold leading-[1.45] tracking-[-0.01em] text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]">
-        {note.title || t('common.untitled_note')}
-      </h2>
-      {note.excerpt && (
-        <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-[1.65] text-[var(--text-tertiary)]">
-          {note.excerpt}
-        </p>
-      )}
-      {note.tags.length > 0 && (
-        <div className="mt-auto flex flex-wrap gap-x-2 gap-y-1 pt-3 text-[10.5px] text-[var(--text-quaternary)]">
-          {note.tags.slice(0, 3).map((tag) => (
-            <span key={tag}>#{tag}</span>
-          ))}
-        </div>
-      )}
     </a>
   )
 }
@@ -391,18 +428,20 @@ function SearchBox({
 
 function NoteSkeleton() {
   return (
-    <div
-      role="status"
-      aria-label={t('common.loading')}
-      className="grid gap-x-8 gap-y-6 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
-    >
-      {Array.from({ length: 8 }, (_, index) => (
-        <div key={index} className="border-t border-[var(--border-subtle)] pt-4">
-          <div className="h-2.5 w-20 rounded bg-[var(--bg-inset)]" />
-          <div className="mt-3 h-3.5 w-11/12 rounded bg-[var(--bg-inset)]" />
-          <div className="mt-2 h-3.5 w-2/3 rounded bg-[var(--bg-inset)]" />
-          <div className="mt-3 h-2.5 w-full rounded bg-[var(--bg-inset)]" />
-          <div className="mt-2 h-2.5 w-4/5 rounded bg-[var(--bg-inset)]" />
+    <div role="status" aria-label={t('common.loading')}>
+      {Array.from({ length: 6 }, (_, index) => (
+        <div
+          key={index}
+          className="grid gap-2 border-t border-[var(--border-subtle)] py-5 md:grid-cols-[minmax(0,1fr)_220px] md:gap-10"
+        >
+          <div>
+            <div className="h-3.5 w-2/5 rounded bg-[var(--bg-inset)]" />
+            <div className="mt-3 h-2.5 w-11/12 rounded bg-[var(--bg-inset)]" />
+            <div className="mt-2 h-2.5 w-3/4 rounded bg-[var(--bg-inset)]" />
+          </div>
+          <div className="hidden md:block">
+            <div className="ml-auto h-2.5 w-24 rounded bg-[var(--bg-inset)]" />
+          </div>
         </div>
       ))}
     </div>

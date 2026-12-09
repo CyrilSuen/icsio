@@ -58,8 +58,10 @@ async function ensureLocaleLoaded(target: AppLocale): Promise<void> {
 export async function initI18n(): Promise<void> {
     if (initPromise) return initPromise;
     initPromise = (async () => {
-        await ensureLocaleLoaded('en-US');
-        if (locale !== 'en-US') await ensureLocaleLoaded(locale);
+        await Promise.all([
+            ensureLocaleLoaded('en-US'),
+            locale === 'en-US' ? Promise.resolve() : ensureLocaleLoaded(locale),
+        ]);
         // Preload the other locale in background for instant switching, but don't block init
         const other: AppLocale = locale === 'en-US' ? 'zh-CN' : 'en-US';
         if (!loadedLocales.has(other)) void ensureLocaleLoaded(other);
